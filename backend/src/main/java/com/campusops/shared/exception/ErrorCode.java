@@ -1,0 +1,12 @@
+package com.campusops.shared.exception;
+
+public enum ErrorCode {
+    VALIDATION_FAILED,
+    RESOURCE_NOT_FOUND,
+    BUSINESS_RULE_VIOLATION,
+    WORKFLOW_TRANSITION_DENIED,
+    TENANT_ACCESS_DENIED,
+    UNAUTHORIZED,
+    FORBIDDEN,
+    INTERNAL_ERROR
+}
