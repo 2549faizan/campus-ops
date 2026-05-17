@@ -24,3 +24,12 @@ management:
     web:
       exposure:
         include: health,info
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:campus-ops-local-development-secret-key-with-at-least-32-characters}
+      access-token-minutes: ${JWT_ACCESS_TOKEN_MINUTES:30}
+    refresh-token-days: ${REFRESH_TOKEN_DAYS:14}
+  seed:
+    enabled: ${APP_SEED_ENABLED:true}

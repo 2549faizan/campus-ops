@@ -10,6 +10,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 
 import java.util.List;
 
@@ -46,7 +47,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BusinessException.class)
     ResponseEntity<ErrorResponse> handleBusiness(BusinessException exception) {
-        return build(HttpStatus.BAD_REQUEST, exception);
+        return build(statusFor(exception.getErrorCode()), exception);
     }
 
     @ExceptionHandler(AuthenticationException.class)
@@ -63,6 +64,17 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(ErrorCode.FORBIDDEN.name(), "Access denied", TraceContext.getTraceId()));
     }
 
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    ResponseEntity<ErrorResponse> handleMethodNotAllowed(HttpRequestMethodNotSupportedException exception) {
+        return ResponseEntity
+                .status(HttpStatus.METHOD_NOT_ALLOWED)
+                .body(ErrorResponse.of(
+                        ErrorCode.METHOD_NOT_ALLOWED.name(),
+                        "HTTP method is not supported for this endpoint",
+                        TraceContext.getTraceId()
+                ));
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<ErrorResponse> handleUnexpected(Exception exception) {
         return ResponseEntity
@@ -74,5 +86,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(status)
                 .body(ErrorResponse.of(exception.getErrorCode().name(), exception.getMessage(), TraceContext.getTraceId()));
+    }
+
+    private HttpStatus statusFor(ErrorCode errorCode) {
+        return switch (errorCode) {
+            case UNAUTHORIZED -> HttpStatus.UNAUTHORIZED;
+            case FORBIDDEN, TENANT_ACCESS_DENIED -> HttpStatus.FORBIDDEN;
+            case METHOD_NOT_ALLOWED -> HttpStatus.METHOD_NOT_ALLOWED;
+            case RESOURCE_NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case WORKFLOW_TRANSITION_DENIED -> HttpStatus.CONFLICT;
+            default -> HttpStatus.BAD_REQUEST;
+        };
     }
 }

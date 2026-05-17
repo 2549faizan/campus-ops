@@ -8,5 +8,6 @@ public enum ErrorCode {
     TENANT_ACCESS_DENIED,
     UNAUTHORIZED,
     FORBIDDEN,
+    METHOD_NOT_ALLOWED,
     INTERNAL_ERROR
 }
