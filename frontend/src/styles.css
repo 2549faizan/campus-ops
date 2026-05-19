@@ -292,6 +292,7 @@ input:focus {
   display: grid;
   gap: 7px;
   min-height: 96px;
+  min-width: 0;
   padding: 18px;
 }
 
@@ -304,6 +305,13 @@ input:focus {
 .metric-card strong {
   color: #0f172a;
   font-size: 1.35rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.metric-card:first-child strong {
+  font-size: clamp(1rem, 1.7vw, 1.25rem);
 }
 
 .workspace-grid {
