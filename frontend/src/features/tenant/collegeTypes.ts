@@ -18,3 +18,16 @@ export type CreateCollegePayload = {
   contactEmail: string;
   contactPhone: string;
 };
+
+export type InviteStatus = "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED";
+
+export type Invite = {
+  id: string;
+  collegeId: string;
+  inviteeEmail: string;
+  inviteeRoleCode: "DEAN" | "SUPER_ADMIN";
+  inviteStatus: InviteStatus;
+  expiresAt: string;
+  acceptedAt: string | null;
+  createdAt: string;
+};

@@ -16,7 +16,9 @@ import { useAuthStore } from "./store/authStore";
 import {
   activateCollege,
   createCollege,
+  createInvite,
   listColleges,
+  listInvites,
   suspendCollege
 } from "./features/tenant/collegeApi";
 import type { College, CreateCollegePayload } from "./features/tenant/collegeTypes";
@@ -388,24 +390,106 @@ function CollegeManager({ accessToken }: { accessToken: string }) {
           <span>Action</span>
         </div>
         {collegesQuery.data?.map((college) => (
-          <div className="college-row" key={college.id}>
-            <span>{college.collegeName}</span>
-            <span>{college.collegeCode}</span>
-            <span className={`status-chip ${college.status.toLowerCase()}`}>{college.status}</span>
-            <span className="row-actions">
-              <button type="button" onClick={() => activateMutation.mutate(college)}>
-                Activate
-              </button>
-              <button type="button" onClick={() => suspendMutation.mutate(college)}>
-                Suspend
-              </button>
-            </span>
-          </div>
+          <CollegeRow
+            accessToken={accessToken}
+            activateCollege={() => activateMutation.mutate(college)}
+            college={college}
+            key={college.id}
+            suspendCollege={() => suspendMutation.mutate(college)}
+          />
         ))}
         {!collegesQuery.isLoading && collegesQuery.data?.length === 0 ? (
           <div className="empty-state">No colleges created yet.</div>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+function CollegeRow({
+  accessToken,
+  college,
+  activateCollege,
+  suspendCollege
+}: {
+  accessToken: string;
+  college: College;
+  activateCollege: () => void;
+  suspendCollege: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<"DEAN" | "SUPER_ADMIN">("DEAN");
+  const [inviteMessage, setInviteMessage] = useState<string | null>(null);
+
+  const invitesQuery = useQuery({
+    queryKey: ["college-invites", college.id],
+    queryFn: async () => {
+      const response = await listInvites(accessToken, college.id);
+      return response.data;
+    }
+  });
+
+  const inviteMutation = useMutation({
+    mutationFn: async () =>
+      createInvite(accessToken, college.id, {
+        inviteeEmail: inviteEmail,
+        inviteeRoleCode: inviteRole
+      }),
+    onSuccess: () => {
+      setInviteEmail("");
+      setInviteMessage("Invite created successfully.");
+      queryClient.invalidateQueries({ queryKey: ["college-invites", college.id] });
+    },
+    onError: (error) => {
+      setInviteMessage(error instanceof Error ? error.message : "Could not create invite");
+    }
+  });
+
+  function handleInvite(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setInviteMessage(null);
+    inviteMutation.mutate();
+  }
+
+  return (
+    <div className="college-entry">
+      <div className="college-row">
+        <span>{college.collegeName}</span>
+        <span>{college.collegeCode}</span>
+        <span className={`status-chip ${college.status.toLowerCase()}`}>{college.status}</span>
+        <span className="row-actions">
+          <button type="button" onClick={activateCollege}>
+            Activate
+          </button>
+          <button type="button" onClick={suspendCollege}>
+            Suspend
+          </button>
+        </span>
+      </div>
+      <form className="invite-form" onSubmit={handleInvite}>
+        <input
+          placeholder="Dean/Admin email"
+          type="email"
+          value={inviteEmail}
+          onChange={(event) => setInviteEmail(event.target.value)}
+          required
+        />
+        <select
+          value={inviteRole}
+          onChange={(event) => setInviteRole(event.target.value as "DEAN" | "SUPER_ADMIN")}
+        >
+          <option value="DEAN">Dean</option>
+          <option value="SUPER_ADMIN">Admin</option>
+        </select>
+        <button type="submit" disabled={inviteMutation.isPending}>
+          {inviteMutation.isPending ? "Inviting" : "Invite"}
+        </button>
+        <span className="invite-summary">
+          {invitesQuery.data?.length ? `${invitesQuery.data.length} invite(s)` : "No invites"}
+        </span>
+      </form>
+      {inviteMessage ? <div className="inline-message">{inviteMessage}</div> : null}
     </div>
   );
 }

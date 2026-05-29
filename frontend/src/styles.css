@@ -400,6 +400,14 @@ select:focus {
   border-top: 1px solid #e2e8f0;
 }
 
+.college-entry + .college-entry {
+  border-top: 1px solid #e2e8f0;
+}
+
+.college-entry .college-row {
+  border-top: 0;
+}
+
 .college-row.header {
   background: #f8fafc;
   color: #64748b;
@@ -452,6 +460,42 @@ select:focus {
   padding: 0 10px;
 }
 
+.invite-form {
+  align-items: center;
+  background: #f8fafc;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1.2fr 0.7fr auto 0.7fr;
+  padding: 10px 12px 12px;
+}
+
+.invite-form input,
+.invite-form select {
+  min-height: 38px;
+}
+
+.invite-form button {
+  background: #2563eb;
+  border: 0;
+  border-radius: 8px;
+  color: #ffffff;
+  font-weight: 800;
+  min-height: 38px;
+  padding: 0 14px;
+}
+
+.invite-summary,
+.inline-message {
+  color: #64748b;
+  font-size: 0.86rem;
+}
+
+.inline-message {
+  background: #f8fafc;
+  color: #166534;
+  padding: 0 12px 12px;
+}
+
 .empty-state {
   color: #64748b;
   padding: 20px;
@@ -479,7 +523,8 @@ select:focus {
   }
 
   .college-form,
-  .college-row {
+  .college-row,
+  .invite-form {
     grid-template-columns: 1fr;
   }
 }
