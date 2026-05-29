@@ -336,6 +336,114 @@ input:focus {
   line-height: 1.6;
 }
 
+.college-manager {
+  display: grid;
+  gap: 16px;
+}
+
+.section-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.section-heading h2,
+.section-heading p {
+  margin: 0;
+}
+
+.section-heading p {
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.college-form {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+}
+
+.college-form input {
+  min-width: 0;
+}
+
+.college-table {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.college-row {
+  align-items: center;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1.3fr 0.8fr 0.7fr 1fr;
+  min-height: 48px;
+  padding: 10px 12px;
+}
+
+.college-row + .college-row {
+  border-top: 1px solid #e2e8f0;
+}
+
+.college-row.header {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.status-chip {
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.78rem;
+  font-weight: 800;
+  justify-content: center;
+  padding: 6px 8px;
+}
+
+.status-chip.active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-chip.suspended {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.status-chip.draft {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.status-chip.archived {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.row-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.row-actions button {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #334155;
+  font-weight: 750;
+  min-height: 34px;
+  padding: 0 10px;
+}
+
+.empty-state {
+  color: #64748b;
+  padding: 20px;
+  text-align: center;
+}
+
 @media (max-width: 850px) {
   .login-panel,
   .dashboard-shell,
@@ -354,6 +462,11 @@ input:focus {
 
   .metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .college-form,
+  .college-row {
+    grid-template-columns: 1fr;
   }
 }
 

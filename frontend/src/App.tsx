@@ -8,11 +8,18 @@ import {
   ShieldCheck,
   UserRoundCheck
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FormEvent, useState } from "react";
 import { apiRequest } from "./services/api";
 import type { ApiEnvelope, AuthResponse, AuthUser } from "./features/auth/authTypes";
 import { useAuthStore } from "./store/authStore";
+import {
+  activateCollege,
+  createCollege,
+  listColleges,
+  suspendCollege
+} from "./features/tenant/collegeApi";
+import type { College, CreateCollegePayload } from "./features/tenant/collegeTypes";
 
 type HealthResponse = {
   success: boolean;
@@ -67,6 +74,7 @@ export function App() {
     <SignedInShell
       backendStatus={statusLabel}
       user={user ?? meQuery.data ?? null}
+      accessToken={accessToken}
       refreshToken={refreshToken}
       onLogout={clearSession}
     />
@@ -165,11 +173,13 @@ function LoginScreen({
 function SignedInShell({
   backendStatus,
   user,
+  accessToken,
   refreshToken,
   onLogout
 }: {
   backendStatus: string;
   user: AuthUser | null;
+  accessToken: string;
   refreshToken: string | null;
   onLogout: () => void;
 }) {
@@ -232,20 +242,140 @@ function SignedInShell({
 
         <div className="workspace-grid">
           <section className="workspace-card wide">
-            <h2>Phase 3 UI Check</h2>
-            <p>Login, token storage, protected API access, and logout are now ready for browser testing.</p>
+            <CollegeManager accessToken={accessToken} />
           </section>
           <section className="workspace-card">
-            <h2>Upcoming</h2>
+            <h2>Phase 4 Progress</h2>
             <ul>
-              <li>Tenant onboarding</li>
-              <li>College setup</li>
-              <li>Dean invitation flow</li>
+              <li>College APIs connected</li>
+              <li>Tenant records visible</li>
+              <li>Dean invitation flow next</li>
             </ul>
           </section>
         </div>
       </section>
     </main>
+  );
+}
+
+function CollegeManager({ accessToken }: { accessToken: string }) {
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState<CreateCollegePayload>({
+    collegeName: "",
+    collegeCode: "",
+    contactEmail: "",
+    contactPhone: ""
+  });
+  const [error, setError] = useState<string | null>(null);
+
+  const collegesQuery = useQuery({
+    queryKey: ["colleges"],
+    queryFn: async () => {
+      const response = await listColleges(accessToken);
+      return response.data;
+    }
+  });
+
+  const refreshColleges = () => queryClient.invalidateQueries({ queryKey: ["colleges"] });
+
+  const createMutation = useMutation({
+    mutationFn: async () => createCollege(accessToken, form),
+    onSuccess: () => {
+      setForm({ collegeName: "", collegeCode: "", contactEmail: "", contactPhone: "" });
+      setError(null);
+      refreshColleges();
+    },
+    onError: (mutationError) => {
+      setError(mutationError instanceof Error ? mutationError.message : "Could not create college");
+    }
+  });
+
+  const activateMutation = useMutation({
+    mutationFn: (college: College) => activateCollege(accessToken, college.id),
+    onSuccess: refreshColleges
+  });
+
+  const suspendMutation = useMutation({
+    mutationFn: (college: College) => suspendCollege(accessToken, college.id),
+    onSuccess: refreshColleges
+  });
+
+  function updateField(field: keyof CreateCollegePayload, value: string) {
+    setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    createMutation.mutate();
+  }
+
+  return (
+    <div className="college-manager">
+      <div className="section-heading">
+        <div>
+          <h2>College Setup</h2>
+          <p>Create and manage tenant colleges.</p>
+        </div>
+      </div>
+
+      <form className="college-form" onSubmit={handleSubmit}>
+        <input
+          placeholder="College name"
+          value={form.collegeName}
+          onChange={(event) => updateField("collegeName", event.target.value)}
+          required
+        />
+        <input
+          placeholder="Code e.g. ABC_ENG"
+          value={form.collegeCode}
+          onChange={(event) => updateField("collegeCode", event.target.value.toUpperCase())}
+          required
+        />
+        <input
+          placeholder="Contact email"
+          type="email"
+          value={form.contactEmail}
+          onChange={(event) => updateField("contactEmail", event.target.value)}
+        />
+        <input
+          placeholder="Phone"
+          value={form.contactPhone}
+          onChange={(event) => updateField("contactPhone", event.target.value)}
+        />
+        <button className="primary-action" disabled={createMutation.isPending} type="submit">
+          {createMutation.isPending ? "Creating" : "Create College"}
+        </button>
+      </form>
+
+      {error ? <div className="form-error">{error}</div> : null}
+
+      <div className="college-table">
+        <div className="college-row header">
+          <span>College</span>
+          <span>Code</span>
+          <span>Status</span>
+          <span>Action</span>
+        </div>
+        {collegesQuery.data?.map((college) => (
+          <div className="college-row" key={college.id}>
+            <span>{college.collegeName}</span>
+            <span>{college.collegeCode}</span>
+            <span className={`status-chip ${college.status.toLowerCase()}`}>{college.status}</span>
+            <span className="row-actions">
+              <button type="button" onClick={() => activateMutation.mutate(college)}>
+                Activate
+              </button>
+              <button type="button" onClick={() => suspendMutation.mutate(college)}>
+                Suspend
+              </button>
+            </span>
+          </div>
+        ))}
+        {!collegesQuery.isLoading && collegesQuery.data?.length === 0 ? (
+          <div className="empty-state">No colleges created yet.</div>
+        ) : null}
+      </div>
+    </div>
   );
 }
 
