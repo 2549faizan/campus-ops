@@ -17,7 +17,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -152,7 +153,8 @@ label {
   gap: 8px;
 }
 
-input {
+input,
+select {
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   color: #162033;
@@ -161,7 +163,8 @@ input {
   width: 100%;
 }
 
-input:focus {
+input:focus,
+select:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
   outline: none;
@@ -196,6 +199,16 @@ input:focus {
   border-radius: 8px;
   color: #be123c;
   font-size: 0.92rem;
+  padding: 12px;
+}
+
+.form-success {
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  color: #166534;
+  font-size: 0.92rem;
+  font-weight: 750;
   padding: 12px;
 }
 
@@ -360,10 +373,11 @@ input:focus {
 .college-form {
   display: grid;
   gap: 10px;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: 1.1fr 0.8fr 1.1fr 0.9fr 1fr auto;
 }
 
-.college-form input {
+.college-form input,
+.college-form select {
   min-width: 0;
 }
 

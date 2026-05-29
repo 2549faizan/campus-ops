@@ -20,6 +20,7 @@ import {
   suspendCollege
 } from "./features/tenant/collegeApi";
 import type { College, CreateCollegePayload } from "./features/tenant/collegeTypes";
+import { COUNTRY_CODES } from "./features/tenant/countryCodes";
 
 type HealthResponse = {
   success: boolean;
@@ -267,6 +268,8 @@ function CollegeManager({ accessToken }: { accessToken: string }) {
     contactPhone: ""
   });
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [countryCode, setCountryCode] = useState("+91");
 
   const collegesQuery = useQuery({
     queryKey: ["colleges"],
@@ -279,13 +282,19 @@ function CollegeManager({ accessToken }: { accessToken: string }) {
   const refreshColleges = () => queryClient.invalidateQueries({ queryKey: ["colleges"] });
 
   const createMutation = useMutation({
-    mutationFn: async () => createCollege(accessToken, form),
-    onSuccess: () => {
+    mutationFn: async () =>
+      createCollege(accessToken, {
+        ...form,
+        contactPhone: form.contactPhone ? `${countryCode} ${form.contactPhone}` : ""
+      }),
+    onSuccess: (response) => {
       setForm({ collegeName: "", collegeCode: "", contactEmail: "", contactPhone: "" });
       setError(null);
+      setSuccess(`${response.data.collegeName} created successfully.`);
       refreshColleges();
     },
     onError: (mutationError) => {
+      setSuccess(null);
       setError(mutationError instanceof Error ? mutationError.message : "Could not create college");
     }
   });
@@ -306,6 +315,7 @@ function CollegeManager({ accessToken }: { accessToken: string }) {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setSuccess(null);
     createMutation.mutate();
   }
 
@@ -341,16 +351,33 @@ function CollegeManager({ accessToken }: { accessToken: string }) {
           onChange={(event) => updateField("contactEmail", event.target.value)}
           required
         />
-        <input
-          placeholder="Phone"
-          value={form.contactPhone}
-          onChange={(event) => updateField("contactPhone", event.target.value)}
-        />
+        <select
+          aria-label="Country code"
+          value={countryCode}
+          onChange={(event) => setCountryCode(event.target.value)}
+        >
+          {COUNTRY_CODES.map((country) => (
+            <option key={`${country.code}-${country.label}`} value={country.code}>
+              {country.label}
+            </option>
+          ))}
+        </select>
+          <input
+            inputMode="numeric"
+            maxLength={12}
+            pattern="[0-9]{0,12}"
+            placeholder="Phone"
+            value={form.contactPhone}
+            onChange={(event) =>
+              updateField("contactPhone", event.target.value.replace(/\D/g, "").slice(0, 12))
+            }
+          />
         <button className="primary-action" disabled={createMutation.isPending} type="submit">
           {createMutation.isPending ? "Creating" : "Create College"}
         </button>
       </form>
 
+      {success ? <div className="form-success">{success}</div> : null}
       {error ? <div className="form-error">{error}</div> : null}
 
       <div className="college-table">
