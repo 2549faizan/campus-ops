@@ -320,22 +320,26 @@ function CollegeManager({ accessToken }: { accessToken: string }) {
 
       <form className="college-form" onSubmit={handleSubmit}>
         <input
-          placeholder="College name"
+          aria-label="College name required"
+          placeholder="College name *"
           value={form.collegeName}
           onChange={(event) => updateField("collegeName", event.target.value)}
           required
         />
         <input
-          placeholder="Code e.g. ABC_ENG"
+          aria-label="College code required"
+          placeholder="Code e.g. ABC_ENG *"
           value={form.collegeCode}
           onChange={(event) => updateField("collegeCode", event.target.value.toUpperCase())}
           required
         />
         <input
-          placeholder="Contact email"
+          aria-label="Contact email required"
+          placeholder="Contact email *"
           type="email"
           value={form.contactEmail}
           onChange={(event) => updateField("contactEmail", event.target.value)}
+          required
         />
         <input
           placeholder="Phone"

@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 public record CreateCollegeRequest(
         @NotBlank @Size(max = 180) String collegeName,
         @NotBlank @Size(max = 60) @Pattern(regexp = "^[A-Z0-9_-]+$") String collegeCode,
-        @Email @Size(max = 255) String contactEmail,
+        @NotBlank @Email @Size(max = 255) String contactEmail,
         @Size(max = 32) String contactPhone
 ) {
 }
